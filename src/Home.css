@@ -28,4 +28,9 @@ grid-row-gap: 10px;
     cursor: pointer;
 }
 
-
+.quantity-controls {
+    display: inline-flex;
+    align-items: center;
+    
+    margin-left: 10px;
+}

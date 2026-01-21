@@ -16,7 +16,7 @@ function Home() {
     const [products, setProducts] = useState<Product[]>([])
     const [loading, setLoading] = useState(true)
     const [searchParams] = useSearchParams();
-    const { addToCart, removeFromCart } = useCart();
+    const { addToCart, incrementCount,decrementCount,isInCart,getProductCount } = useCart();
     useEffect(() => {
         const fetchProducts = async () => {
             setLoading(true)
@@ -43,8 +43,16 @@ function Home() {
                         <h3 className="product-title">{product.title}</h3>
                         <p className="product-price">${product.price}</p>
                         <button onClick={() => navigate(`/product/${product.id}`)}>View Details</button>
-                        <button onClick={addToCart}>Add to Cart</button>
-                        <button onClick={removeFromCart}>Remove from Cart</button>
+                        {isInCart(product.id) ? (
+                            <div className="quantity-controls">
+                                <button onClick={() => decrementCount(product.id)}>-</button>
+                                <span>{getProductCount(product.id)}</span>
+                                <button onClick={() => incrementCount(product.id)}>+</button>
+                            </div>
+                        ) : (
+                            <button onClick={() => addToCart({id: product.id, count: 1})}>Add to Cart</button>
+                        )}
+                        
                     </div>
 
                 ))}

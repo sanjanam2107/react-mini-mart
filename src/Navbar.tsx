@@ -5,7 +5,7 @@ import './Navbar.css';
 function Navbar() {
     const navigate = useNavigate();
     const [categories, setCategories] = useState([]);
-    const { cartCount } = useCart();
+    const { getTotalCount } = useCart();
     useEffect(() => {
         const fetchCategories = async () => {
             const response = await fetch('https://fakestoreapi.com/products/categories');
@@ -28,7 +28,7 @@ function Navbar() {
 
             </div>
             <div className="cart-counter">
-                Cart: {cartCount}
+                Cart: {getTotalCount()}
             </div>
 
         </nav>

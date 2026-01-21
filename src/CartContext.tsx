@@ -1,19 +1,64 @@
 import React, {useState} from 'react';
 import { CartContext } from './useCart';
 
+type CartItem = {
+    id: number;
+    count: number;   
+}
 
 export const CartProvider = ({children}: {children: React.ReactNode}) => {
-    const [cartCount, setCartCount] = useState(0);
+    const [cartItems, setCartItems] = useState<CartItem[]>([]);
 
-    const addToCart = () => {
-        setCartCount(prev => prev + 1);
+    const addToCart = (product: CartItem) => {
+        setCartItems(prev => {
+            const existingItem = prev.find(item => item.id === product.id);
+            if (existingItem) {
+                return prev.map(item => 
+                    item.id === product.id ? {...item, count: item.count + 1} : item
+                );
+            } else {
+                return [...prev, {...product, count: 1}]; //... means spread operator to copy existing items
+            }
+        })
     }
-    const removeFromCart = () => {
-        setCartCount(prev => prev > 0 ? prev - 1 : 0);
+    const incrementCount = (id: number) => {
+        setCartItems(prev => 
+            prev.map(item => 
+                item.id === id ? {...item, count: item.count + 1} : item
+            )
+        );
     }
+
+    const decrementCount = (id: number) => {
+        setCartItems(prev => {
+            const item = prev.find(item => item.id === id);
+            if (item && item.count === 1) {
+                return prev.filter(item => item.id !== id); // Remove item if count is 1
+
+        } else {
+                return prev.map(item => 
+                    item.id === id ? {...item, count: item.count - 1} : item
+                );
+            }
+        }
+    )
+}
+    const isInCart = (id: number) => {
+        return cartItems.some(item => item.id === id); //some checks if at least one item matches the condition
+
+    }
+    const getProductCount = (id: number) => {
+        const item = cartItems.find(item => item.id === id);
+        return item ? item.count : 0;
+    }
+
+    const getTotalCount = () => {
+        return cartItems.reduce((total, item) => total + item.count, 0);
+    }
+
     return (
-        <CartContext.Provider value={{cartCount, addToCart, removeFromCart}}>
+        <CartContext.Provider value={{cartItems, addToCart,incrementCount,decrementCount,isInCart,getProductCount,getTotalCount}}>
             {children}
         </CartContext.Provider>
     )
-};
+}
