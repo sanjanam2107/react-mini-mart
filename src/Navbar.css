@@ -1,0 +1,46 @@
+.navbar {
+  
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  /* align-items: center; */
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  /* margin-bottom: 20px; */
+  gap: 20px;
+  flex-wrap: wrap; /*When items don't fit, they wrap to the next line instead of getting squished*/
+}
+
+.navbar h1 {
+  margin: 0;
+  cursor: pointer;
+  color: #0066cc;
+}
+
+.category-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.category-buttons button {
+  padding: 8px 16px;
+  background: #f0f0f0;
+  border: 2px solid #ddd;
+  border-radius: 20px;
+  cursor: pointer;
+  text-transform: capitalize;
+  font-weight: 500;
+}
+
+.category-buttons button:hover {
+  background: #0066cc;
+  color: white;
+  border-color: #0066cc;
+}
+
+.cart-counter {
+  background: #28a745;
+  color: white;
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-weight: bold;
+}
