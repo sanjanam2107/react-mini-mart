@@ -1,9 +1,6 @@
 import { createContext, useContext } from "react";
 
-type CartItem = {
-    id: number;
-    count: number;   
-}
+import type { CartItem } from './types/cartitem';
 
 type CartContextType = {
     cartItems: CartItem[];
@@ -22,7 +19,8 @@ export const CartContext = createContext<CartContextType>({
     decrementCount: () => {},
     isInCart: () => false,
     getProductCount: () => 0,
-    getTotalCount: () => 0
+    getTotalCount: () => 0,
 });
 
 export const useCart = () => useContext(CartContext);
+//instead of writing useContext(CartContext) every time we can just call useCart();

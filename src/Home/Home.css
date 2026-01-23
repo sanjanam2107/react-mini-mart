@@ -1,0 +1,93 @@
+
+
+.product-grid {
+    display: grid;
+grid-template-columns: repeat(3, 1fr); /*3 equal columns*/
+gap: 20px; /*space between grid items in all directions*/
+
+}
+/* max width means "if the screen size is less than or equal to this value, apply these styles" */
+
+
+.product-card {
+    background-color: white;
+    padding: 10px;
+    border: 2px solid #ddd;
+}
+
+.product-image {
+    width: 100%;
+    height: 350px;
+    object-fit: contain;
+    /* border: 2px solid #ccc; */
+}
+.product-price,
+.product-title {
+    margin: 0px;
+    margin-bottom: 5px;
+}
+
+.product-card button {
+    cursor: pointer;
+}
+
+.quantity-controls {
+    display: inline-flex;
+    align-items: center;
+    
+    margin-left: 10px;
+}
+
+@media (max-width: 1200px) { 
+    .product-grid {
+        grid-template-columns: repeat(2, 1fr); /*2 equal columns on smaller screens*/
+    }
+}
+
+@media (max-width: 600px) {
+    .product-grid {
+        grid-template-columns: 1fr; /*1 column on very small screens*/
+    }
+    .product-image {
+        width: 100%;
+        height: 250px;
+    }
+}
+
+.loading {
+    text-align: center;
+    font-size: 24px;
+    margin-top: 50px;
+}
+
+.error-page {
+    text-align: center;
+    margin-top: 50px;
+}
+.error-page h2 {
+    font-size: 28px;
+    color: black;
+}
+.error-page p {
+    font-size: 18px;
+    color: var(--color-primary);
+}
+.header-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.search-input {
+    padding: 8px;
+    font-size: 16px;
+    width: 250px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+.no-results {
+    text-align: center;
+    font-size: 30px;
+    margin-top: 100px;
+}

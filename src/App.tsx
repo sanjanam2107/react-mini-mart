@@ -1,7 +1,7 @@
 import { BrowserRouter as Router,Route, Routes } from "react-router-dom";
-import Home from "./Home";
-import ProductDetails from "./ProductDetails";
-import Navbar from "./Navbar";
+import Home from "./Home/Home";
+import ProductDetails from "./ProductDetails/ProductDetails";
+import Navbar from "./Navbar/Navbar";
 import { CartProvider } from "./CartContext"; 
 function App() {
   return (

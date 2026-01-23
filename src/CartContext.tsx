@@ -1,13 +1,16 @@
-import React, {useState} from 'react';
+import React, {useState,useEffect} from 'react';
 import { CartContext } from './useCart';
-
-type CartItem = {
-    id: number;
-    count: number;   
-}
+import type { CartItem } from './types/cartitem';
 
 export const CartProvider = ({children}: {children: React.ReactNode}) => {
-    const [cartItems, setCartItems] = useState<CartItem[]>([]);
+    const [cartItems, setCartItems] = useState<CartItem[]>(() => {
+        const savedCart = localStorage.getItem('cartItems');
+        return savedCart ? JSON.parse(savedCart) : [];
+    });
+
+    useEffect(() => {
+        localStorage.setItem('cartItems', JSON.stringify(cartItems));
+    }, [cartItems]);
 
     const addToCart = (product: CartItem) => {
         setCartItems(prev => {
@@ -17,7 +20,7 @@ export const CartProvider = ({children}: {children: React.ReactNode}) => {
                     item.id === product.id ? {...item, count: item.count + 1} : item
                 );
             } else {
-                return [...prev, {...product, count: 1}]; //... means spread operator to copy existing items
+                return [...prev, {...product, count: product.count+1}]; //... means spread operator to copy existing items
             }
         })
     }
