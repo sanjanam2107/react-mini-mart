@@ -1,9 +1,12 @@
 import { useState,useEffect} from "react";
 import { useParams,useNavigate } from "react-router-dom";
-import './ProductDetails.css';
+//import './ProductDetails.css';
 import {useCart} from "../useCart";
 import type { Product } from "../types/product";
 import StarRating from "../StarRating/StarRating";
+import { Button,Box,Container, Typography, CircularProgress, Paper, Chip } from "@mui/material";
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+
 
 function ProductDetails() {
     const {id} = useParams(); // Get the product ID from the URL parameters
@@ -24,39 +27,85 @@ function ProductDetails() {
 },[id]);
 
     if (loading) {
-        return <div>Loading product details...</div>;
+        return (
+            <Box sx={{display:'flex', justifyContent:'center', alignItems:'center', height:'80vh'}}>
+                <CircularProgress size={60} />
+            </Box>
+        )
     }
     if (!product) {
-  return <div>Product not found</div>;
+  return (
+    <Box sx={{display:'flex', justifyContent:'center', alignItems:'center', height:'80vh', textAlign:'center'}}>
+        <Typography variant="h5" color="error">Product not found.</Typography>
+        <Button variant="outlined" onClick={()=>navigate('/')}
+        sx = {{mt:2}}
+        >
+            Back to Home
+        </Button>
+    </Box>
+  );
 }
 
     return (
-        <div className="product-details">
-            <button className="btn back-button" onClick={()=>navigate(-1)}>Back to Home</button>
-            <div className="details-container">
-                <img src={product.image} alt={product.title} className="details-image"/>
-                <div className="details-info">
-                    <h2 className="details-title">{product.title}</h2>
-                    <p className="details-category"><strong>Category:</strong> {product.category}</p>
-                    <p className="details-description">{product.description}</p>
-                    <p className="details-price"><strong>Price:</strong> ${product.price}</p>
-                    <StarRating rate={product.rating.rate} count={product.rating.count} />
-                    
+        <Container maxWidth = "xl"> {/* Large container for better spacing on larger screens */}
+        {/* Back Button */}
+        <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(-1)} sx={{ mt: 2, mb: 2 }}>
+            Back to Home
+        </Button>
+        {/* Product Details Section */}
+        <Paper elevation={2} sx={{p:4}}> {/* Paper component for a card-like appearance */}
+            <Box sx={{
+                display: "grid",
+                gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, // Single column on small screens, two columns on medium and larger screens
+                gap: {xs: 2, sm: 4}, // Gap between items
+            }}>
+                {/* Product Image */}
+                <Box sx={{display:'flex', justifyContent:'center', alignItems:'center', backgroundColor:'#f5f5f5', p:{xs:2, md:4}}}>
+                    <Box component="img" 
+                        src={product.image} 
+                        alt={product.title} 
+                        sx={{maxWidth:'100%', maxHeight:{xs:250,sm:350}, objectFit:'contain'}}       
+                    />
+                </Box>
+                {/* Product Info */}
+                <Box sx={{display:'flex', flexDirection: 'column',gap:{xs:1.5, md:2}}}>
+                    <Typography variant="h4" component="h1" sx={{fontSize: {xs: '1.5rem', sm: '2rem', md: '2.125rem'}}}>{product.title}</Typography>
+                    {/* Category Chip */}
+                    <Chip label={product.category}
+                    color="primary" sx={{ fontWeight: 700, textTransform: "uppercase", width: 'fit-content' }} />
+                    {/* Star Rating */}
+                    <StarRating rate={product.rating.rate} count={product.rating.count}/>
+                    {/* Price */}
+                    <Typography variant="h5" color="primary" sx={{fontSize: {xs: '1.25rem', sm: '1.5rem', md: '1.75rem'}}}>${product.price}</Typography>
+                    {/* Description */}
+                    <Typography variant="body1" sx={{flexGrow:1}}>{product.description}</Typography> {/* flexgrow button on this makes description take up remaining space */}
+
+                    {/* Add to Cart Button or Quantity Controls */}
+                    <Box sx={{mt:2}}>
                     {isInCart(product.id) ? (
-                        <div className="quantity-controls">
-                            <button className="btn" onClick={() => decrementCount(product.id)}>-</button>
-                            <span>{getProductCount(product.id)}</span>
-                            <button className="btn" onClick={() => incrementCount(product.id)}>+</button>
-                        </div>
+                        <Box sx={{
+                            display:"flex",alignItems:"center",
+                            gap: 2
+                        }}>
+                            <Button variant="outlined" size="large" onClick={() => decrementCount(product.id)}>-</Button>
+                            <Typography variant="h6" fontWeight={600}>{getProductCount(product.id)}</Typography>
+                            <Button variant="outlined" size="large" onClick={() => incrementCount(product.id)}>+</Button>
+                        </Box>
                     ) : (
-                        <button className="btn" onClick={() => addToCart({id: product.id, count: 0})}>Add to Cart</button>
+                        <Button variant="contained" size="large" onClick={() => addToCart({id: product.id, count: 0})}>
+                            Add to Cart
+                        </Button>
                     )}
-                </div>
+                    </Box>
 
 
-            </div>
+            </Box>
+            </Box>
 
-        </div>
+        </Paper>
+
+        </Container>
+        
     )
 }
 export default ProductDetails;

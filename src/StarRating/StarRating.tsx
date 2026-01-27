@@ -1,25 +1,12 @@
-import './StarRating.css';
+//import './StarRating.css';
+import Rating from '@mui/material/Rating';
+import { Box, Typography } from '@mui/material';
 function StarRating({rate,count}: {rate: number; count: number}) {
-    const fullStars = Math.floor(rate);
-    const halfStar = rate - fullStars >= 0.5;
-    const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
-
     return (
-        <div className="star-rating">
-            <div className="stars">
-                {/*full stars*/}
-                {[...Array(fullStars)].map((_, index) => (
-                    <span key={`full-${index}`} className="star full">&#9733;</span>
-                ))}
-                {/*half star*/}
-                {halfStar && <span className="star half">&#9733;</span>}
-                {/*empty stars*/}
-                {[...Array(emptyStars)].map((_, index) => (
-                    <span key={`empty-${index}`} className="star empty">&#9734;</span>
-                ))}
-            </div>
-            <span className="rating-text">{rate} ({count} reviews)</span>
-        </div>
+        <Box sx={{display: 'flex', alignItems: 'center'}}> {/* Align items center vertically */}
+            <Rating value={rate} precision={0.1} readOnly />
+            <Typography variant='subtitle1' sx={{ml: 1}}>{rate} ({count} reviews)</Typography>
+        </Box>
     )
 }
 export default StarRating;

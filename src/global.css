@@ -18,10 +18,10 @@
 }
 
 .btn {
-    background-color: var(--color-primary-bg);
+    background-color: var(--color-primary-bg) !important;
     cursor: pointer;
     border: none;
-    color: var(--color-primary-text);
+    color: var(--color-primary-text)!important;
     padding: 8px 16px;
     border-radius: 5px;
     font-size: 16px;

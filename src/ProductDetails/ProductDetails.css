@@ -1,7 +1,7 @@
 
 .back-button {
-    margin-bottom: 12px;
-    margin-top: 12px;
+    margin-bottom: 12px !important;
+    margin-top: 12px !important;
 }
 
 .details-image {

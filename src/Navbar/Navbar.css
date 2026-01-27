@@ -33,9 +33,9 @@
 
 .categories button.active, /* button.active means the button with class active in div with class categories */
 .categories button:hover {
-  background: var(--color-secondary-bg);
-  color: var(--color-secondary-text);
-  border-color: var(--color-secondary-text);
+  background: var(--color-secondary-bg) !important;
+  color: var(--color-secondary-text) !important;
+  border-color: var(--color-secondary-text) !important;
 }
 
 .cart-counter.btn{

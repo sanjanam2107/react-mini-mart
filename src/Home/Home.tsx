@@ -1,10 +1,13 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 // import {useCart} from "./useCart";
-import './Home.css';
+//import './Home.css';
+import { Box, CircularProgress,Container,Typography,TextField,InputAdornment,IconButton } from "@mui/material";
 import type { Product } from "../types/product";
 import ProductCard from "./ProductCard";
 import ErrorPage from "../ErrorPage";
+import { Clear } from "@mui/icons-material";
+
 
 function Home() {
     
@@ -55,7 +58,9 @@ function Home() {
     }, [searchTerm, products]);
 
     if (loading) {
-        return <div className="loading">Loading products...</div>
+        return (<Box sx={{display: "flex", justifyContent: "center", alignItems: "center", minHeight: "60vh"}}>
+            <CircularProgress size={60} />
+            </Box>)
     }
     if (error) {
         return <ErrorPage error={error} />;
@@ -63,32 +68,53 @@ function Home() {
     
     
     return (
-        <div>
-            <div className="header-container">
-            <h2>Welcome to the React Mini Mart!</h2>
-            <div className="search-bar">
-                <input 
-                    type="text" 
-                    placeholder="Search products..." 
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="search-input"
-                />
-                {searchTerm && (<button className="btn clear-btn" onClick={() => setSearchTerm('')}>x</button>
-                )}
-                </div>
-            </div>
+        <Container maxWidth="xl"> {/* xl means extra large container that adapts to screen size */}
+            {/* Header Section */}
+            <Box sx={{display: "flex", justifyContent: "space-between", flexWrap: "wrap", mb: 3, mt: 2}}>
+            <Typography variant="h4">Welcome to the React Mini Mart!</Typography>
+            {/* <Button variant="text">Text</Button> */}
+            <TextField 
+                placeholder="Search products..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                size="small"
+                sx={{ minWidth: { xs: '50%', sm: 300 } }} // Responsive width which is 100% on extra small screens and 300px on small and larger screens
+                slotProps={{
+                    input: {
+                        endAdornment: searchTerm && (
+                            <InputAdornment position="end">
+                                <IconButton
+                                size="small"
+                                onClick={() => setSearchTerm('')}
+                                edge="end"
+                                >
+                                    <Clear fontSize="small" />
+                                </IconButton>
+                            </InputAdornment>
+                        )
+                    }
+                }}
+            />
+            </Box>
             {filteredProducts.length === 0 ? (
-                <div className="no-results">No products found for {searchTerm}</div>
+                <Box sx={{textAlign:"center"}}><Typography variant="h6">No products found for {searchTerm}</Typography></Box>
             ): (
-            <div className="product-grid">
+            <Box sx={{
+                display:"grid",
+                gridTemplateColumns: {
+                    xs: '1fr', /*1fr means 1 column taking full space*/
+                    sm: 'repeat(2,1fr)', /*2,1fr means 2 columns each taking equal space*/
+                    md: 'repeat(3,1fr)' /*3,1fr means 3 columns each taking equal space*/
+                }
+                ,gap: 3 /*gap between grid items*/
+            }}>
                 {filteredProducts.map((product)=>( //map through products array to create ProductCard for each product
                     <ProductCard key={product.id} product={product} />//key is unique identifier for each product so react can track them efficiently and udpate only changed items
 
                 ))}
-            </div>
+            </Box>
             )}
-        </div>
+        </Container>
     )
 }
 
