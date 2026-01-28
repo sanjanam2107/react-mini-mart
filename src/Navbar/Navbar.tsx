@@ -1,26 +1,19 @@
-import { useState,useEffect } from "react";
+
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useCart } from "../useCart";
 //import './Navbar.css';
 import Button from "@mui/material/Button";
 import { Box, AppBar,Container, Typography, Toolbar, Badge } from "@mui/material";
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import { useCategories } from "../api/queries";
 
 
 function Navbar() {
-    const navigate = useNavigate();
-    const [categories, setCategories] = useState([]);
+    const navigate = useNavigate(); 
     const { getTotalCount } = useCart();
     const [searchParams] = useSearchParams();
     const selectedCategory = searchParams.get('category') || 'All'; // Get selected category from URL or default to 'All', || means if null then use 'All'
-    useEffect(() => {
-        const fetchCategories = async () => {
-            const response = await fetch('https://fakestoreapi.com/products/categories');
-            const data = await response.json();
-            setCategories(data);
-        }
-        fetchCategories();
-    },[]);
+    const { data: categories = [] } = useCategories(); // Fetch categories using custom hook
     return (
         <AppBar position="sticky" color="default" elevation={2} > {/* elevation adds shadow effect */}
         <Container maxWidth="xl">

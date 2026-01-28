@@ -1,39 +1,30 @@
-import { useState,useEffect} from "react";
+
 import { useParams,useNavigate } from "react-router-dom";
 //import './ProductDetails.css';
 import {useCart} from "../useCart";
-import type { Product } from "../types/product";
+
 import StarRating from "../StarRating/StarRating";
 import { Button,Box,Container, Typography, CircularProgress, Paper, Chip } from "@mui/material";
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { useProduct } from "../api/queries";
+import ErrorPage from "../ErrorPage";
 
 
 function ProductDetails() {
     const {id} = useParams(); // Get the product ID from the URL parameters
     const navigate = useNavigate();
-    const [product, setProduct] = useState<Product | null>(null);
-    const [loading, setLoading] = useState(true);
     const { addToCart,incrementCount,decrementCount,isInCart,getProductCount } = useCart();
 
-    useEffect(() => {
-        const fetchProduct = async () => {
-            const response = await fetch(`https://fakestoreapi.com/products/${id}`);
-            const data = await response.json();
-            console.log(data);
-            setProduct(data);
-            setLoading(false);
-        }
-        fetchProduct();
-},[id]);
+    const {data,isLoading,error} = useProduct(Number(id)); // Fetch all products
 
-    if (loading) {
+    if (isLoading) {
         return (
             <Box sx={{display:'flex', justifyContent:'center', alignItems:'center', height:'80vh'}}>
                 <CircularProgress size={60} />
             </Box>
         )
     }
-    if (!product) {
+    if (!data) {
   return (
     <Box sx={{display:'flex', justifyContent:'center', alignItems:'center', height:'80vh', textAlign:'center'}}>
         <Typography variant="h5" color="error">Product not found.</Typography>
@@ -45,6 +36,11 @@ function ProductDetails() {
     </Box>
   );
 }
+    if (error) {
+        return (
+            <ErrorPage error={error.message} />
+        )
+    }
 
     return (
         <Container maxWidth = "xl"> {/* Large container for better spacing on larger screens */}
@@ -62,37 +58,37 @@ function ProductDetails() {
                 {/* Product Image */}
                 <Box sx={{display:'flex', justifyContent:'center', alignItems:'center', backgroundColor:'#f5f5f5', p:{xs:2, md:4}}}>
                     <Box component="img" 
-                        src={product.image} 
-                        alt={product.title} 
+                        src={data.image} 
+                        alt={data.title} 
                         sx={{maxWidth:'100%', maxHeight:{xs:250,sm:350}, objectFit:'contain'}}       
                     />
                 </Box>
                 {/* Product Info */}
                 <Box sx={{display:'flex', flexDirection: 'column',gap:{xs:1.5, md:2}}}>
-                    <Typography variant="h4" component="h1" sx={{fontSize: {xs: '1.5rem', sm: '2rem', md: '2.125rem'}}}>{product.title}</Typography>
+                    <Typography variant="h4" component="h1" sx={{fontSize: {xs: '1.5rem', sm: '2rem', md: '2.125rem'}}}>{data.title}</Typography>
                     {/* Category Chip */}
-                    <Chip label={product.category}
+                    <Chip label={data.category}
                     color="primary" sx={{ fontWeight: 700, textTransform: "uppercase", width: 'fit-content' }} />
                     {/* Star Rating */}
-                    <StarRating rate={product.rating.rate} count={product.rating.count}/>
+                    <StarRating rate={data.rating.rate} count={data.rating.count}/>
                     {/* Price */}
-                    <Typography variant="h5" color="primary" sx={{fontSize: {xs: '1.25rem', sm: '1.5rem', md: '1.75rem'}}}>${product.price}</Typography>
+                    <Typography variant="h5" color="primary" sx={{fontSize: {xs: '1.25rem', sm: '1.5rem', md: '1.75rem'}}}>${data.price}</Typography>
                     {/* Description */}
-                    <Typography variant="body1" sx={{flexGrow:1}}>{product.description}</Typography> {/* flexgrow button on this makes description take up remaining space */}
+                    <Typography variant="body1" sx={{flexGrow:1}}>{data.description}</Typography> {/* flexgrow button on this makes description take up remaining space */}
 
                     {/* Add to Cart Button or Quantity Controls */}
                     <Box sx={{mt:2}}>
-                    {isInCart(product.id) ? (
+                    {isInCart(data.id) ? (
                         <Box sx={{
                             display:"flex",alignItems:"center",
                             gap: 2
                         }}>
-                            <Button variant="outlined" size="large" onClick={() => decrementCount(product.id)}>-</Button>
-                            <Typography variant="h6" fontWeight={600}>{getProductCount(product.id)}</Typography>
-                            <Button variant="outlined" size="large" onClick={() => incrementCount(product.id)}>+</Button>
+                            <Button variant="outlined" size="large" onClick={() => decrementCount(data.id)}>-</Button>
+                            <Typography variant="h6" fontWeight={600}>{getProductCount(data.id)}</Typography>
+                            <Button variant="outlined" size="large" onClick={() => incrementCount(data.id)}>+</Button>
                         </Box>
                     ) : (
-                        <Button variant="contained" size="large" onClick={() => addToCart({id: product.id, count: 0})}>
+                        <Button variant="contained" size="large" onClick={() => addToCart({id: data.id, count: 0})}>
                             Add to Cart
                         </Button>
                     )}

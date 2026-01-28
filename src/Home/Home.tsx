@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState} from "react";
 import { useSearchParams } from "react-router-dom";
 // import {useCart} from "./useCart";
 //import './Home.css';
@@ -7,63 +7,34 @@ import type { Product } from "../types/product";
 import ProductCard from "./ProductCard";
 import ErrorPage from "../ErrorPage";
 import { Clear } from "@mui/icons-material";
+import { useProducts } from "../api/queries";
+
+
+
 
 
 function Home() {
     
-    const [products, setProducts] = useState<Product[]>([])
-    const [filteredProducts, setFilteredProducts] = useState<Product[]>([])
-    const [loading, setLoading] = useState(true)
+    
     const [searchParams] = useSearchParams();
-    const [error, setError] = useState<string | null>(null);
+    
     const [searchTerm, setSearchTerm] = useState('');
-    // const { addToCart, incrementCount,decrementCount,isInCart,getProductCount } = useCart();
-    useEffect(() => {
-        // console.log("categoryyy",searchParams.get('category'));
-        const fetchProducts = async () => {
-            setLoading(true)
-            try {
-            const category = searchParams.get('category');// Get category from URL query params
-            const url = category ? `https://fakestoreapi.com/products/category/${category}` : 'https://fakestoreapi.com/products';
-            const response = await fetch(url)
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            const data = await response.json()
-            console.log("data", data)
-            setProducts(data)
-            setError(null); // Clear any previous errors
-        }
-        catch (error) {
-            setError(error instanceof Error ? error.message : 'Unknown error occurred');
-            console.error('Error fetching products:', error);
-        }
-        finally {
-            setLoading(false);  
-        }
-    }
-    fetchProducts()
-    }, [searchParams]) // Re-fetch products when the category in URL changes
-    //to filter products based on search term
-    useEffect(() => {
-        console.log('Filtering products with search term:', searchTerm);
-        if (searchTerm.trim() === '') {
-            setFilteredProducts(products); // If search term is empty, do nothing
-            return;
-        }
-        const fProducts = products.filter(product =>
-            product.title.toLowerCase().includes(searchTerm.toLowerCase())
-        );
-        setFilteredProducts(fProducts);
-    }, [searchTerm, products]);
+    const category = searchParams.get('category');
+    
+    
+    const {data = [], isLoading, error} = useProducts(category || undefined); // || means either category or undefined if category is null
+    const filteredData = data.filter((product: Product) => 
+        product.title.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    
 
-    if (loading) {
+    if (isLoading) {
         return (<Box sx={{display: "flex", justifyContent: "center", alignItems: "center", minHeight: "60vh"}}>
             <CircularProgress size={60} />
             </Box>)
     }
     if (error) {
-        return <ErrorPage error={error} />;
+        return <ErrorPage error={error.message} />;
     }
     
     
@@ -96,7 +67,7 @@ function Home() {
                 }}
             />
             </Box>
-            {filteredProducts.length === 0 ? (
+            {filteredData.length === 0 ? (
                 <Box sx={{textAlign:"center"}}><Typography variant="h6">No products found for {searchTerm}</Typography></Box>
             ): (
             <Box sx={{
@@ -108,7 +79,7 @@ function Home() {
                 }
                 ,gap: 3 /*gap between grid items*/
             }}>
-                {filteredProducts.map((product)=>( //map through products array to create ProductCard for each product
+                {filteredData.map((product: Product)=>( //map through products array to create ProductCard for each product
                     <ProductCard key={product.id} product={product} />//key is unique identifier for each product so react can track them efficiently and udpate only changed items
 
                 ))}
